@@ -1,5 +1,22 @@
 export const certifications = [
   {
+    id: 9,
+    title: "Responsive Web Design",
+    issuer: "freeCodeCamp",
+    icon: "freecodecamp",
+    date: "December 2026",
+    description:
+      "A 300-hour developer certification covering modern responsive web design, semantic HTML5, CSS Grid & Flexbox, accessibility, and responsive layout techniques.",
+    skills: [
+      "HTML5",
+      "CSS3",
+      "Responsive Design",
+      "Flexbox & CSS Grid",
+      "Web Accessibility",
+    ],
+    link: "https://freecodecamp.org/certification/waeijn/responsive-web-design-v9",
+  },
+  {
     id: 1,
     title: "Google Cybersecurity Professional Certificate",
     issuer: "Google",
