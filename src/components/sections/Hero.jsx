@@ -124,10 +124,11 @@ function Hero() {
         </div>
       </button>
 
-      {/* Hidden Terminal Easter Egg */}
+      {/* Interactive AI Terminal */}
       <Suspense fallback={null}>
         <TerminalModal 
           isOpen={isTerminalOpen} 
+          onOpen={handleProfileClick}
           onClose={() => setIsTerminalOpen(false)} 
           isMinimized={isTerminalMinimized}
           setIsMinimized={setIsTerminalMinimized}

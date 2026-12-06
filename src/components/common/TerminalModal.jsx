@@ -71,8 +71,31 @@ const COMMANDS = {
   ls: () => ["about.txt  contact.sh  projects/  skills.json  welcome.md"],
 };
 
+const STARTER_PROMPTS_POOL = [
+  "Tell me about SentiRate",
+  "What is SignKo?",
+  "Tell me about the SOC Home Lab",
+  "What's John Wayne's tech stack?",
+  "What certifications does John Wayne have?",
+  "Tell me about CORE THREADS",
+  "What is John Wayne working on right now?",
+  "What's John Wayne's cybersecurity background?",
+  "Tell me about John Wayne's leadership experience",
+  "How can I contact John Wayne?",
+];
+
+function pickRandomPrompts(count = 3) {
+  const pool = [...STARTER_PROMPTS_POOL];
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  return pool.slice(0, count);
+}
+
 export default function TerminalModal({
   isOpen,
+  onOpen,
   onClose,
   isMinimized,
   setIsMinimized,
@@ -84,6 +107,10 @@ export default function TerminalModal({
   const [cmdIndex, setCmdIndex] = useState(-1);
   const [isClosing, setIsClosing] = useState(false);
   const [isThinking, setIsThinking] = useState(false);
+  const [showStarters, setShowStarters] = useState(true);
+  const [starterPrompts, setStarterPrompts] = useState(() =>
+    pickRandomPrompts(3),
+  );
 
   const endRef = useRef(null);
   const inputRef = useRef(null);
@@ -192,7 +219,7 @@ export default function TerminalModal({
             type: "system",
             content: isTimeout
               ? "waeijn-ai: Request timed out. Feel free to try again in a few seconds, or type 'help' for instant commands."
-              : "waeijn-ai: I'm having a little trouble connecting right now. Please try again shortly, or explore John's work using 'help'.",
+              : "waeijn-ai: I'm having a little trouble connecting right now. Please try again shortly, or explore John Wayne's work using 'help'.",
           },
         ]);
       } finally {
@@ -222,10 +249,14 @@ export default function TerminalModal({
       const key = parts[0].toLowerCase();
 
       if (lower === "clear") {
-        setHistory([]);
+        setHistory(INITIAL_HISTORY);
         setAiChatHistory([]);
+        setStarterPrompts(pickRandomPrompts(3));
+        setShowStarters(true);
         return;
       }
+
+      setShowStarters(false);
 
       if (lower === "exit") {
         handleClose();
@@ -315,14 +346,14 @@ export default function TerminalModal({
   const renderedHistory = useMemo(
     () =>
       history.map((item, i) => (
-        <div key={i} className="leading-6 whitespace-pre-wrap break-words">
+        <div key={i} className="leading-relaxed whitespace-pre-wrap break-words">
           {item.type === "user" ? (
             <div className="flex items-start">
               <Prompt />
-              <span className="text-neutral-300">{item.content}</span>
+              <span className="text-neutral-100">{item.content}</span>
             </div>
           ) : item.type === "ai" ? (
-            <div className="my-1 pl-2 border-l-2 border-green-500/60 text-neutral-200">
+            <div className="my-2 pl-3 border-l-2 border-green-500/70 text-neutral-100">
               {item.content}
             </div>
           ) : (
@@ -333,7 +364,24 @@ export default function TerminalModal({
     [history],
   );
 
-  if (!isOpen && !isClosing) return null;
+  if (!isOpen && !isClosing) {
+    return createPortal(
+      <button
+        onClick={() => onOpen?.()}
+        className="fixed bottom-5 right-4 sm:right-6 z-[100] flex items-center gap-2.5 px-4 py-2.5 bg-[#0C0C0C] hover:bg-[#161616] text-neutral-100 border border-neutral-700/70 hover:border-green-500/60 rounded-full shadow-2xl transition-all duration-200 hover:-translate-y-0.5 active:scale-95 group"
+        aria-label="Open interactive AI terminal"
+      >
+        <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse shrink-0" />
+        <span className="font-mono text-xs font-bold text-green-400 select-none">
+          &gt;_
+        </span>
+        <span className="text-xs sm:text-[13px] font-mono font-medium tracking-wide text-neutral-200 group-hover:text-white">
+          Ask AI
+        </span>
+      </button>,
+      document.body,
+    );
+  }
 
   if (isMinimized) {
     return createPortal(
@@ -373,7 +421,7 @@ export default function TerminalModal({
 
   return createPortal(
     <div
-      className={`fixed bottom-0 right-4 sm:right-6 z-[100] w-[calc(100vw-2rem)] sm:w-[400px] md:w-[440px] h-[420px] sm:h-[460px] max-h-[80vh] bg-[#0C0C0C] border border-b-0 border-neutral-700/60 rounded-t-xl overflow-hidden shadow-2xl flex flex-col transition-all duration-200 ${
+      className={`fixed bottom-0 right-4 sm:right-6 z-[100] w-[calc(100vw-2rem)] sm:w-[440px] md:w-[480px] h-[460px] sm:h-[500px] max-h-[82vh] bg-[#0C0C0C] border border-b-0 border-neutral-700/70 rounded-t-xl overflow-hidden shadow-2xl flex flex-col transition-all duration-200 ${
         isClosing
           ? "opacity-0 translate-y-6 pointer-events-none"
           : "opacity-100 translate-y-0 animate-fade-up"
@@ -416,19 +464,37 @@ export default function TerminalModal({
 
       {/* Terminal Body */}
       <div
-        className="flex-1 p-3.5 overflow-y-auto font-mono text-xs sm:text-[13px] text-neutral-300 cursor-text"
+        className="flex-1 p-4 overflow-y-auto font-mono text-[13px] sm:text-sm text-neutral-200 antialiased cursor-text"
         onClick={() => inputRef.current?.focus()}
       >
         {renderedHistory}
 
+        {showStarters && !isThinking && (
+          <div className="flex flex-wrap gap-2 my-3">
+            {starterPrompts.map((prompt) => (
+              <button
+                key={prompt}
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleCommand(prompt);
+                }}
+                className="px-3 py-1.5 rounded-lg bg-[#1A1A1A] hover:bg-[#262626] border border-neutral-700 hover:border-green-500/70 text-neutral-200 hover:text-white text-xs font-mono transition-colors cursor-pointer text-left"
+              >
+                {prompt}
+              </button>
+            ))}
+          </div>
+        )}
+
         {isThinking && (
-          <div className="flex items-center gap-2 text-neutral-400 leading-6 mt-1 animate-pulse">
+          <div className="flex items-center gap-2 text-neutral-300 leading-relaxed mt-1.5 animate-pulse">
             <span className="text-green-500 font-bold select-none">[ai]</span>
             <span>Thinking...</span>
           </div>
         )}
 
-        <div className="flex items-center leading-6 mt-1">
+        <div className="flex items-center leading-relaxed mt-1.5">
           <Prompt />
           <input
             ref={inputRef}
@@ -437,7 +503,7 @@ export default function TerminalModal({
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={handleKeyDown}
             disabled={isThinking}
-            className="flex-1 bg-transparent border-none outline-none text-neutral-300 font-mono text-xs sm:text-[13px] ml-0 p-0 caret-neutral-300 disabled:opacity-50"
+            className="flex-1 bg-transparent border-none outline-none text-neutral-100 font-mono text-[13px] sm:text-sm ml-0 p-0 caret-neutral-100 disabled:opacity-50"
             autoComplete="off"
             autoCorrect="off"
             autoCapitalize="off"
