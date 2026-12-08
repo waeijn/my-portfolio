@@ -1,5 +1,25 @@
 export const projects = [
   {
+    id: 12,
+    title: "LGChem System",
+    role: "Full Stack Developer",
+    description:
+      "A web-based enterprise management system and fire safety e-commerce storefront for LGChem Trading & Manufacturing, unifying 9 portals and 37 departmental divisions.",
+    longDescription:
+      "Architected and migrated a multi-portal business management platform for LGChem Trading & Manufacturing into a modern React 19 and Vite SPA. Combines a public company landing page, a 76-item fire safety storefront with cart and promotions, role-based authentication with OTP verification, an executive admin portal, and dedicated departmental workspaces across Accounting, Sales, After-Sales, and Credit & Collection. Includes MySQL 8.0 schemas, route-level code splitting, PDF/barcode utilities, and backend-ready service adapters.",
+    technologies: ["React", "Vite", "React Router", "MySQL", "JavaScript"],
+    features: [
+      "Unified 9-Portal Enterprise Dashboard Shell",
+      "37 Departmental Division Modules (Admin, Accounting, Sales, After-Sales, Credit)",
+      "76-Item Fire Safety E-Commerce Storefront & Cart",
+      "Role-Based Auth, OTP Verification & Access Control",
+      "MySQL 8.0 Schemas & Backend-Ready Service Adapters",
+    ],
+    github: "https://github.com/renz1007/lgchem-system",
+    status: "In Progress",
+    date: "December 2026 – Present",
+  },
+  {
     id: 11,
     title: "SignKo",
     role: "Lead Programmer",
