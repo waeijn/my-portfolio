@@ -7,6 +7,9 @@ import React, {
 } from "react";
 import { createPortal } from "react-dom";
 import { XIcon } from "../../assets/icons";
+import { personalInfo } from "../../data/personalInfo";
+import { projects } from "../../data/projects";
+import { technologies } from "../../data/technologies";
 
 const INITIAL_HISTORY = [
   { type: "system", content: "Portfolio 6.8.0-40-generic x86_64" },
@@ -37,34 +40,24 @@ const COMMANDS = {
     "",
   ],
   about: () => [
-    "John Wayne Landong",
-    "Full Stack Developer & Cybersecurity Enthusiast",
-    "Based in Laguna, Philippines.",
+    personalInfo.name,
+    `${personalInfo.title} — ${personalInfo.subtitle}`,
+    `Based in ${personalInfo.location}.`,
   ],
-  skills: () => [
-    "Languages   : JavaScript, Python, PHP, C#, Dart, SQL",
-    "Frontend    : React, Flutter, Tailwind CSS, Vite",
-    "Backend     : Laravel, FastAPI, Node.js",
-    "Security    : Splunk, Kali Linux, Nmap, Wireshark",
-    "DevOps      : Docker, Git, GitHub Actions",
-    "Other       : Unity 6, TensorFlow.js",
-  ],
-  projects: () => [
-    "1. LGChem System               [In Progress]",
-    "2. SignKo                      [In Progress]",
-    "3. CORE THREADS                [Completed]",
-    "4. SentiRate                   [Completed]",
-    "5. Developer Portfolio v2.0    [Completed]",
-    "6. SOC Home Lab                [Completed]",
-    "7. Secure Enterprise Network   [Completed]",
-    "8. AuraTech                    [Completed]",
-    "9. Wilma                       [Completed]",
-    "10. Task Management System     [Completed]",
-  ],
+  skills: () =>
+    technologies.categories.map(
+      (cat) =>
+        `${cat.name}: ${cat.skills.map((s) => s.name).join(", ")}`,
+    ),
+  projects: () =>
+    projects.map((p, idx) => {
+      const label = `${idx + 1}. ${p.title}`;
+      return `${label.padEnd(36, " ")} [${p.status}]`;
+    }),
   contact: () => [
-    "Email    : johnwaynelandong@gmail.com",
-    "GitHub   : github.com/waeijn",
-    "LinkedIn : linkedin.com/in/johnwaynelandong",
+    `Email    : ${personalInfo.email}`,
+    `GitHub   : ${personalInfo.social.github.replace(/^https?:\/\//, "")}`,
+    `LinkedIn : ${personalInfo.social.linkedin.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")}`,
   ],
   whoami: () => ["waeijn"],
   date: () => [new Date().toLocaleString()],
@@ -73,6 +66,7 @@ const COMMANDS = {
 };
 
 const STARTER_PROMPTS_POOL = [
+  "Tell me about LGChem System",
   "Tell me about SentiRate",
   "What is SignKo?",
   "Tell me about the SOC Home Lab",
@@ -80,8 +74,8 @@ const STARTER_PROMPTS_POOL = [
   "What certifications does John Wayne have?",
   "Tell me about CORE THREADS",
   "What is John Wayne working on right now?",
-  "What's John Wayne's cybersecurity background?",
-  "Tell me about John Wayne's leadership experience",
+  "What games does John Wayne play?",
+  "What are John Wayne's favorite books?",
   "How can I contact John Wayne?",
 ];
 
@@ -169,7 +163,7 @@ export default function TerminalModal({
     async (question) => {
       setIsThinking(true);
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 12000);
+      const timeoutId = setTimeout(() => controller.abort(), 25000);
 
       try {
         const res = await fetch("/api/chat", {
