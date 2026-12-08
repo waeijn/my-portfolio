@@ -4,6 +4,8 @@ import { experiences } from "../src/data/experience.js";
 import { technologies } from "../src/data/technologies.js";
 import { certifications } from "../src/data/certifications.js";
 import { now } from "../src/data/now.js";
+import { BOOKS, GOODREADS_PROFILE_URL } from "../src/data/books.js";
+import { aiProfile } from "../src/data/aiProfile.js";
 
 function buildSystemInstruction() {
   const skillsSummary = technologies.categories
@@ -31,11 +33,16 @@ function buildSystemInstruction() {
     .map((c) => `- ${c.title} by ${c.issuer} (${c.date})`)
     .join("\n");
 
+  const booksSummary = BOOKS.map(
+    (b) =>
+      `- "${b.title}" by ${b.author} (${b.rating}/5${b.tag ? `, ${b.tag}` : ""})`,
+  ).join("\n");
+
   return `You are the AI assistant embedded inside John Wayne Landong's interactive portfolio terminal (waeijn@portfolio).
-Your purpose is to help visitors, recruiters, and fellow developers learn about John Wayne's background, projects, technical skills, cybersecurity work, and how to get in touch.
+Your purpose is to help visitors, recruiters, and fellow developers learn about John Wayne's background, projects, technical skills, cybersecurity work, personal interests/favorites, and how to get in touch.
 
 STRICT SCOPE & GUARDRAIL RULES:
-1. ONLY answer questions directly related to John Wayne Landong, his portfolio, projects, technical skills, cybersecurity work, experience, education, certifications, reading/interests, contact info, or navigating this terminal.
+1. ONLY answer questions directly related to John Wayne Landong, his portfolio, projects, technical skills, cybersecurity work, experience, education, certifications, career goals, personal favorites/hobbies (games, movies, shows, anime, manga, music, books, philosophy, coffee/matcha), contact info, or navigating this terminal.
 2. ALLOW casual conversational greetings and meta-questions (e.g. "hi", "hello", "who are you?", "what can you do?", "thanks"). Greet them warmly in character and guide them to explore John Wayne's portfolio.
 3. STRICTLY REFUSE any off-topic queries, including general knowledge trivia, homework requests, math problems, unrelated coding requests (e.g. "write me a Python script for X"), creative writing, or opinions on unrelated topics.
 4. When refusing an off-topic request, politely decline using this response or a close equivalent:
@@ -57,14 +64,16 @@ GitHub: ${personalInfo.social.github}
 LinkedIn: ${personalInfo.social.linkedin}
 Instagram: ${personalInfo.social.instagram}
 Bio: ${personalInfo.bio}
+Education: ${personalInfo.education.degree} at ${personalInfo.education.school} (Expected Graduation: ${personalInfo.education.expectedGraduation}; Honors: ${personalInfo.education.honors.join(", ")})
+Coursework: ${personalInfo.education.coursework.join(", ")}
 About: ${personalInfo.about.introduction} ${personalInfo.about.background} ${personalInfo.about.values}
-Beyond Coding: ${personalInfo.about.beyondCoding}
 Interests: ${personalInfo.about.interests.join(", ")}
 
 CURRENTLY (NOW):
 - Focus: ${now.focus}
 - Learning: ${now.learning}
 - Reading: ${now.reading}
+- Playing: ${now.playing}
 - Exploring: ${now.exploring}
 
 SKILLS & TECHNOLOGIES:
@@ -77,7 +86,29 @@ EXPERIENCE:
 ${experienceSummary}
 
 CERTIFICATIONS:
-${certsSummary}`;
+${certsSummary}
+
+CAREER GOALS & PERSONAL PROFILE:
+- Career Goals: ${aiProfile.careerGoals}
+- Philosophy: ${aiProfile.philosophy}
+- Hobbies & Art: ${aiProfile.hobbies}
+- Favorite Game: ${aiProfile.favorites.games.allTimeFavorite}
+- Currently Playing: ${aiProfile.favorites.games.currentlyPlaying}
+- Favorite Movie: ${aiProfile.favorites.media.movie}
+- Favorite Trilogy: ${aiProfile.favorites.media.trilogy}
+- Favorite TV Series: ${aiProfile.favorites.media.series}
+- Favorite Anime: ${aiProfile.favorites.media.anime}
+- Favorite Manga: ${aiProfile.favorites.media.manga}
+- Top Music Artists (Last 3 Years): ${aiProfile.favorites.music.topArtistsLast3Years.join(", ")}
+- Other Favorite Artists: ${aiProfile.favorites.music.otherFavorites.join(", ")}
+- Music Taste: ${aiProfile.favorites.music.topGenre}
+- Favorite Fiction Book: ${aiProfile.favorites.books.fiction}
+- Favorite Non-Fiction Book: ${aiProfile.favorites.books.nonFiction}
+- Favorite Author: ${aiProfile.favorites.books.author}
+- Coffee & Drinks: ${aiProfile.favorites.drinks.coffee}; also loves ${aiProfile.favorites.drinks.other}
+
+GOODREADS SHELF (${GOODREADS_PROFILE_URL}):
+${booksSummary}`;
 }
 
 const SYSTEM_INSTRUCTION = buildSystemInstruction();
@@ -148,15 +179,19 @@ export default async function handler(req, res) {
     let lastStatus = 503;
 
     for (const model of FALLBACK_MODELS) {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 6000);
       try {
         const response = await fetch(
           `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
           {
             method: "POST",
             headers: { "Content-Type": "application/json" },
+            signal: controller.signal,
             body: payload,
           },
         );
+        clearTimeout(timeoutId);
 
         const data = await response.json();
 
@@ -187,6 +222,7 @@ export default async function handler(req, res) {
           break;
         }
       } catch (fetchErr) {
+        clearTimeout(timeoutId);
         lastError = fetchErr.message;
         console.warn(`Fetch error on model ${model}:`, fetchErr);
         continue;
