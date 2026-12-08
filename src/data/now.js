@@ -1,9 +1,8 @@
 export const now = {
-  focus:
-    "Engineering SignKo (bidirectional Filipino Sign Language translation app with TinyML smart gloves).",
+  focus: "Full Stack Internship at LGChem and building SignKo.",
   reading: "East of Eden by John Steinbeck.",
+  playing: "Warframe with nearly 500 hours played in 2 months.",
   learning:
-    "Embedded TinyML, BLE pipelines, and security telemetry.",
-  exploring:
-    "1-bit retro MS-DOS terminal styling and the Elden Ring DLC: Shadow of the Erdtree.",
+    "Enterprise React architecture, embedded TinyML, BLE pipelines, and security telemetry.",
+  exploring: "Retro terminal UI and AI-assisted developer workflows.",
 };

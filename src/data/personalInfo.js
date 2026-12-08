@@ -11,6 +11,23 @@ export const personalInfo = {
   // Hero Section Bio
   bio: "Computer Science student focused on building secure, scalable software. I enjoy turning complex ideas into practical, well-engineered solutions.",
 
+  education: {
+    school: "University of Cabuyao",
+    degree: "B.S. in Computer Science",
+    location: "Cabuyao, Laguna, Philippines",
+    expectedGraduation: "May 2027",
+    honors: ["Dean's Lister", "Best in Thesis Candidate"],
+    coursework: [
+      "Data Structures and Algorithms",
+      "Object-Oriented Programming",
+      "Discrete Structures",
+      "Information Security",
+      "Application and Game Development",
+      "Software Engineering",
+      "Operating Systems",
+    ],
+  },
+
   about: {
     // Introduction
     introduction:
@@ -18,7 +35,7 @@ export const personalInfo = {
 
     // Background
     background:
-      "Currently in my fourth year as a Computer Science student at the University of Cabuyao (Dean's Lister and Best in Thesis Candidate), I work across systems development, project management, and cybersecurity. My recent work focuses on security telemetry, network defense, and building robust, attack-resilient applications.",
+      "Currently a fourth-year Computer Science student at the University of Cabuyao (Dean's Lister and Best in Thesis Candidate) and a Full Stack Developer Intern at LGChem Trading & Manufacturing. I work across full-stack engineering, project leadership, and cybersecurity—from enterprise web platforms and mobile apps to network defense and attack-resilient APIs.",
 
     // Values
     values:
@@ -26,15 +43,15 @@ export const personalInfo = {
 
     // Beyond Coding
     beyondCoding:
-      "When I’m not at my desk, you’ll find me exploring literature, films, or music. I also follow game industry and emerging tech to stay creative and explore new problem-solving angles.",
+      "When I’m not at my desk, I gravitate toward different forms of art—literature, films, music, drawing, and video games. I also follow the game industry closely and enjoy Stoic philosophy for keeping a grounded perspective.",
 
     // Interests
     interests: [
+      "Full Stack Development",
+      "Software Engineering",
       "Cybersecurity",
       "SOC & Threat Detection",
-      "Software Engineering",
       "Computer Networks",
-      "Cloud Computing",
     ],
   },
 

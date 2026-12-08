@@ -80,6 +80,12 @@ function About() {
                 </li>
                 <li>
                   <strong className="text-accent-light dark:text-accent-dark block mb-1">
+                    Playing
+                  </strong>
+                  {now.playing}
+                </li>
+                <li>
+                  <strong className="text-accent-light dark:text-accent-dark block mb-1">
                     Learning
                   </strong>
                   {now.learning}
