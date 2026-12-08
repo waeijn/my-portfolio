@@ -180,7 +180,7 @@ export default async function handler(req, res) {
 
     for (const model of FALLBACK_MODELS) {
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 6000);
+      const timeoutId = setTimeout(() => controller.abort(), 9000);
       try {
         const response = await fetch(
           `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
@@ -224,7 +224,11 @@ export default async function handler(req, res) {
       } catch (fetchErr) {
         clearTimeout(timeoutId);
         lastError = fetchErr.message;
-        console.warn(`Fetch error on model ${model}:`, fetchErr);
+        if (fetchErr?.name === "AbortError") {
+          console.warn(`Model ${model} timed out after 9s, trying fallback...`);
+        } else {
+          console.warn(`Fetch error on model ${model}: ${fetchErr.message}`);
+        }
         continue;
       }
     }
